@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Nshé Studio</title>
+    <style>
+        .trendyol-bottom-bar {
+            position: fixed;
+            bottom: 60px;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+            background-color: #ffffff;
+            z-index: 2000;
+            border-top: 1px solid #e6dfd5;
+        }
+
+        .panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 15px;
+            box-sizing: border-box;
+            background-color: #ffffff;
+            z-index: 2500;
+            border-top: 1px solid #e6dfd5;
+        }
+
+        .basket-card {
+            display: flex;
+            align-items: center;
+            background-color: #ffffff;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(68, 61, 53, 0.03);
+            gap: 25px;
+            position: relative;
+        }
+
+        .basket-img {
+            width: 120px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .basket-info {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: #221F1A;
+            color: #ffffff;
+            border-radius: 50%;
+            padding: 5px 10px;
+        }
+
+        h2 {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #1A1814;
+            text-align: center;
+            font-family: 'Roboto Condensed', sans-serif;
+            background-color: #FDFBF7;
+            padding: 25px 20px;
+            border-bottom: 1px solid #e6dfd5;
+            width: 100%;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body style="padding: 20px 20px 150px;">
+
+    <h2>Your Shopping Bag</h2>
+    <div id="basketcard"></div>
+
+    <div class="trendyol-bottom-bar">
+        <div id="total-panel" style="font-family: 'Montserrat', sans-serif; font-size: 18px; font-weight: bold; color: #221F1A;">Total: 0.00 $</div>
+        <button id="confirm-btn" style="background-color: #221F1A; color: #F7F3ED; border: none; padding: 12px 25px; font-family: 'Montserrat'; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; border-radius: 8px; font-weight: bold;">CONFIRM CART</button>
+    </div>
+
+    <div class="panel">
+        <a href="main.html" style="text-decoration: none; color: #4a4a4a;">Home</a>
+        <a href="categories.html" style="text-decoration: none; color: #4a4a4a;">Category</a>
+        <a href="basket.html" style="text-decoration: none; color: #4a4a4a;">
+            <span id="basketsize">Basket (0)</span>
+        </a>
+    </div>
+
+<script>
+    let basketItems = JSON.parse(localStorage.getItem("basket_doc")) || [];
+    let basketsBox = document.getElementById("basketcard");
+
+    basketItems.forEach((item, index) => {
+        const price = parseFloat(item.price) || 0;
+        basketsBox.innerHTML += `
+        <div class="basket-card">
+            <input type="checkbox" class="cart-checkbox" data-price="${price}" onchange="calculateTotal()">
+            <img src="${item.image}" class="basket-img">
+            <div class="basket-info">
+                <h3>${item.name}</h3>
+                <span>${price}$</span>
+                <button onclick="removeFromBasket(${index})" class="remove-btn">X</button>
+            </div>
+        </div>`;
+    });
+
+    document.getElementById("basketsize").innerText = "Basket (" + basketItems.length + ")";
+
+    function calculateTotal() {
+        let total = 0;
+        document.querySelectorAll(".cart-checkbox:checked").forEach(box => {
+            total += parseFloat(box.dataset.price) || 0;
+        });
+        document.getElementById("total-panel").innerText = "Total: " + total.toFixed(2) + " $";
+    }
+
+    function removeFromBasket(index) {
+        basketItems.splice(index, 1);
+        localStorage.setItem("basket_doc", JSON.stringify(basketItems));
+        location.reload();
+    }
+
+    calculateTotal();
+</script>
+</body>
+</html>

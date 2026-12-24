@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nshé Studio — Collection</title>
+    
+</head>
+<body style="background-color: #FDFBF7; padding-bottom: 80px; margin: 0;">
+
+    <main id="showcase"></main>
+
+    <nav class="panel" style="position: fixed; bottom: 0; left: 0; width: 100%; background-color: #ffffff; padding: 15px; display: flex; justify-content: space-around; border-top: 1px solid #e6dfd5; z-index: 1000; box-sizing: border-box;">
+        <a href="main.html" style="text-decoration: none; color: #4a4a4a;">Home</a>
+        <a href="categories.html" style="text-decoration: none; color: #4a4a4a;">Category</a>
+        <a href="basket.html" style="text-decoration: none; color: #4a4a4a;">
+            <span id="basketsize">Basket (0)</span>
+        </a>
+    </nav>
+
+    <style>
+.card {
+    background-color: #ffffff;          
+    border-radius: 12px;                
+    padding: 15px;                      
+    display: flex !important;           
+    flex-direction: column !important;  
+    align-items: center !important;     
+    text-align: center !important;      
+    box-shadow: 0 4px 20px rgba(68,61,53,0.02); 
+    box-sizing: border-box !important;  
+}
+
+
+#showcase{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); 
+    gap: 15px;                             
+    padding: 15px;                         
+    padding-bottom: 80px;           
+}
+
+.h3{
+font-family: 'Montserrat', sans-serif;
+ font-size: 13px; letter-spacing: 0.5px;
+}
+
+.button{
+margin-top: auto;
+background-color: #221F1A; 
+color: #F7F3ED; 
+border: none; 
+padding: 10px; 
+width: 100%; 
+border-radius: 8px;
+display: block;
+font-family: 'Montserrat', sans-serif; 
+font-size: 11px; 
+letter-spacing: 1px; 
+text-transform: uppercase;
+
+}
+
+
+.product-card a {
+    display: block !important;   
+    width: 100% !important;      
+    text-decoration: none !important; 
+}
+
+  
+    </style>
+
+    <script>
+        const STORAGE_KEY = "basket_doc";
+
+        const allProducts = [
+            { id: 101, name: "Autumn Cardigan", price: 17, image: "graycomp.JPG.jpeg", category: "Cardigans" },
+            { id: 102, name: "Red Blouse", price: 19, image: "redcomp.JPG.jpeg", category: "Blouses" },
+            { id: 103, name: "White Cardigan", price: 20, image: "whitecomp.JPG.jpeg", category: "Cardigans" },
+            { id: 104, name: "White Blouse", price: 24, image: "whiteecomp.JPG.jpeg", category: "Blouses" },
+            { id: 105, name: "Black Blouse", price: 20, image: "Black.jpg.jpeg", category: "Blouses" },
+            { id: 106, name: "Brown Blouse", price: 18, image: "blusse.JPG.jpeg", category: "Blouses" },
+            { id: 107, name: "Black Sweatshirt", price: 32, image: "sweatBlack.JPG.jpeg", category: "Sweatshirts" },
+            { id: 108, name: "Black Shorts", price: 23, image: "shortBlack.JPG.jpeg", category: "Shorts" },
+            { id: 109, name: "Gray Sweatshirt", price: 32, image: "sweatGray.JPG.jpeg", category: "Sweatshirts" },
+            { id: 110, name: "Gray Cardigan", price: 32, image: "cardiganGray.JPG.jpeg", category: "Cardigans" },
+            { id: 111, name: "White Cardigan", price: 32, image: "cardiganBely.JPG.jpeg", category: "Cardigans" },
+            { id: 112, name: "Cream Cardigan", price: 32, image: "cardiganBely2.JPG.jpeg", category: "Cardigans" },
+            { id: 113, name: "Summer Shorts", price: 18, image: "shortJean.JPG.jpeg", category: "Shorts" },
+            { id: 114, name: "Gray Shorts", price: 18, image: "shortGray.JPG.jpeg", category: "Shorts" },
+            { id: 115, name: "Pink Blouse", price: 20, image: "qp_pnbluse.JPG.jpeg", category: "Blouses" },
+            { id: 116, name: "Yellow Blouse", price: 20, image: "qp_ylbluse.JPG.jpeg", category: "Blouses" }
+        ];
+
+        const showcaseEl = document.getElementById("showcase");
+        const basketSizeEl = document.getElementById("basketsize");
+        const basket = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+        function updateBasketCounter() {
+            basketSizeEl.textContent = `Basket (${basket.length})`;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const selectedType = (params.get("type") || "All").toLowerCase();
+
+        const filteredProducts = allProducts.filter((item) => {
+            if (selectedType === "all") return true;
+            const itemCategory = (item.category || "").toLowerCase();
+            if (selectedType === "blouses" || selectedType === "bluse") {
+                return itemCategory === "blouse" || itemCategory === "blouses";
+            }
+            return itemCategory === selectedType;
+        });
+
+        if (!filteredProducts.length) {
+            showcaseEl.innerHTML = `<p style="padding: 20px; color: #4a4a4a;">No products found in this category yet.</p>`;
+        } else {
+            filteredProducts.forEach((item) => {
+                const card = document.createElement("div");
+                card.className = "card";
+
+                const link = document.createElement("a");
+                link.href = `productdetails.html?id=${item.id}`;
+
+                const img = document.createElement("img");
+                img.src = item.image;
+                img.alt = item.name;
+                img.style.width = "100%";
+                img.style.maxWidth = "200px";
+                link.appendChild(img);
+
+                const title = document.createElement("h3");
+                title.className = "h3";
+                title.textContent = item.name;
+
+                const price = document.createElement("span");
+                price.textContent = `${item.price}$`;
+
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "button";
+                button.textContent = "Add to basket";
+
+                button.addEventListener("click", () => {
+                    basket.push({
+                        id: item.id,
+                        name: item.name,
+                        price: Number(item.price) || 0,
+                        image: item.image,
+                        quantity: 1
+                    });
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(basket));
+                    updateBasketCounter();
+                });
+
+                card.append(link, title, price, button);
+                showcaseEl.appendChild(card);
+            });
+        }
+
+        updateBasketCounter();
+    </script>
+</body>
+</html>
